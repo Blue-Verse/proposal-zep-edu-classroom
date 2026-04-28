@@ -1,0 +1,904 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="교육 연구용 메타버스(ZEP) 교실 맵 제작 — 프로젝트 제안서" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/variable/woff2/SUIT-Variable.css" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['SUIT Variable', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              600: '#0284c7',
+              700: '#0369a1'
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 30px -18px rgba(15, 23, 42, 0.35)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: light; font-size: 16px; /* 12pt minimum base */ }
+    body {
+      font-family: 'SUIT Variable', sans-serif;
+      font-size: 1rem; /* 16px = 12pt */
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(14, 165, 233, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(2, 132, 199, 0.06), transparent 48%);
+    }
+
+    /* ─── doc-content typography (from harmony-link-be) ─── */
+    .doc-content h1, .doc-content h2, .doc-content h3, .doc-content h4 {
+      color: rgb(15 23 42); font-weight: 700; letter-spacing: -0.01em;
+      line-height: 1.3; margin-top: 1.6em; margin-bottom: 0.7em;
+    }
+    .doc-content h1 { font-size: 2rem; margin-top: 0.2em; }
+    .doc-content h2 { font-size: 1.4rem; }
+    .doc-content h3 { font-size: 1.15rem; }
+    .doc-content p, .doc-content li {
+      color: rgb(51 65 85); line-height: 1.8; font-size: 1rem;
+    }
+    .doc-content p, .doc-content ul, .doc-content ol,
+    .doc-content table, .doc-content pre, .doc-content blockquote {
+      margin-bottom: 1rem;
+    }
+    .doc-content ul, .doc-content ol { padding-left: 1.2rem; }
+    .doc-content ul { list-style: disc; }
+    .doc-content ol { list-style: decimal; }
+    .doc-content table {
+      width: 100%; border-collapse: collapse;
+      border: 1px solid rgb(226 232 240); border-radius: 0.75rem;
+      overflow: hidden; font-size: 1rem;
+    }
+    .doc-content th, .doc-content td {
+      border: 1px solid rgb(226 232 240); padding: 0.7rem 0.8rem;
+      text-align: left; vertical-align: top;
+    }
+    .doc-content th {
+      background: rgb(248 250 252); color: rgb(30 41 59); font-weight: 600;
+    }
+    .doc-content pre, .doc-content code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+    .doc-content pre {
+      background: rgb(15 23 42); color: rgb(226 232 240);
+      padding: 1rem; border-radius: 0.75rem; overflow-x: auto;
+      font-size: 1rem; line-height: 1.65;
+    }
+    .doc-content p code, .doc-content li code,
+    .doc-content td code, .doc-content th code {
+      background: rgb(241 245 249); color: rgb(15 23 42);
+      border: 1px solid rgb(226 232 240); border-radius: 0.4rem;
+      padding: 0.08rem 0.4rem; font-size: 1em;
+    }
+    .doc-content blockquote {
+      border-left: 3px solid rgb(14 165 233); padding-left: 0.85rem;
+      color: rgb(71 85 105); background: rgb(240 249 255);
+      border-radius: 0.5rem; padding-top: 0.55rem; padding-bottom: 0.55rem;
+    }
+
+    /* ─── 12pt (16px) minimum font size ─── */
+    .text-xs { font-size: 1rem !important; }
+
+    /* ─── Timeline ─── */
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before {
+      content: ''; position: absolute; left: 0.6rem; top: 0.25rem; bottom: 0.25rem;
+      width: 2px; background: rgb(186 230 253);
+    }
+    .timeline-item { position: relative; margin-bottom: 1.75rem; }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -1.65rem; top: 0.35rem;
+      width: 0.75rem; height: 0.75rem; border-radius: 50%;
+      background: rgb(2 132 199); border: 3px solid rgb(224 242 254);
+    }
+
+    /* ─── Page sections ─── */
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    /* ─── Mobile sidebar toggle ─── */
+    #sidebar-backdrop { display: none; }
+    #sidebar-backdrop.open { display: block; }
+    @media (max-width: 1023px) {
+      #sidebar { transform: translateX(-100%); transition: transform 0.2s ease; position: fixed; top: 0; left: 0; z-index: 40; height: 100vh; width: 80vw; max-width: 320px; }
+      #sidebar.open { transform: translateX(0); }
+    }
+  </style>
+  <title>교육 연구용 메타버스(ZEP) 교실 맵 제작 — 프로젝트 제안서</title>
+</head>
+<body class="text-slate-800 font-sans antialiased">
+  <div class="mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10">
+
+    <!-- ─── Header ─── -->
+    <header class="mb-6 rounded-2xl border border-slate-200/70 bg-white/85 px-5 py-3 shadow-soft backdrop-blur">
+      <!-- Row 1: menu + logo (mobile & desktop) / title right-aligned on desktop -->
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="sidebar-toggle" class="lg:hidden inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-sm font-medium text-slate-700 hover:border-sky-300 hover:text-sky-700">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          메뉴
+        </button>
+        <a href="#home" class="inline-flex items-center shrink-0 text-sm font-bold tracking-tight text-slate-800">
+          프로젝트 제안서
+        </a>
+        <!-- Desktop: push to right. Mobile: hidden here, shown as row 2 below -->
+        <div class="hidden sm:block ml-auto text-right">
+          <p class="text-sm font-semibold tracking-[0.04em] text-sky-700/90">교육 연구용 메타버스(ZEP) 교실 맵 제작</p>
+          <p class="text-xs text-slate-400">프로젝트 제안서</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+
+      <!-- ─── Sidebar ─── -->
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-black/30 z-30 lg:hidden" onclick="closeSidebar()"></div>
+      <aside id="sidebar" class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 shadow-soft backdrop-blur lg:sticky lg:top-6 lg:h-[calc(100vh-4rem)] lg:overflow-auto">
+        <!-- sidebar nav starts directly -->
+        <nav id="nav" class="space-y-1">
+          <a href="#home" data-page="home" class="nav-link block rounded-xl border px-3 py-2 text-sm border-sky-200 bg-sky-50 font-medium text-sky-700">홈</a>
+          <div class="my-3 border-t border-slate-200"></div>
+          <p class="mb-2 mt-1 px-1 text-sm font-semibold tracking-[0.14em] text-slate-400">제안서</p>
+          <a href="#overview" data-page="overview" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">프로젝트 소개</a>
+          <a href="#estimate" data-page="estimate" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">견적서</a>
+          <a href="#manday" data-page="manday" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">공수계산서</a>
+          <a href="#prd" data-page="prd" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">PRD</a>
+          <div class="my-3 border-t border-slate-200"></div>
+          <p class="mb-2 mt-1 px-1 text-sm font-semibold tracking-[0.14em] text-slate-400">일정 & 경험</p>
+          <a href="#timeline" data-page="timeline" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">일정 제안</a>
+          <a href="#portfolio" data-page="portfolio" class="nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900">유사 프로젝트 경험</a>
+        </nav>
+      </aside>
+
+      <!-- ─── Main Content ─── -->
+      <main class="min-w-0">
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- PAGE: Home (Landing — shows everything)        -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <div id="page-home" class="page-section active space-y-6">
+          <!-- Hero -->
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-6 shadow-soft backdrop-blur md:p-8">
+            <p class="mb-2 text-xs font-semibold tracking-[0.2em] text-sky-700/80">프로젝트 제안서</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">교육 연구용 메타버스(ZEP) 교실 맵 제작</h1>
+            <p class="mt-3 max-w-3xl text-sm leading-7 text-slate-600 md:text-base">초등학생 대상 교육 연구를 위한 ZEP 교실 메타버스 공간 — 교실 맵·VOD 시청·OX/사지선다 퀴즈·텍스트 채팅을 한 공간에 통합하고, 게시판 도입 여부에 따라 옵션 A/B 두 가지 안으로 제안합니다.</p>
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+              <span class="inline-flex rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-sky-700">옵션 A 380만원 / 옵션 B 450만원</span>
+              <span class="inline-flex rounded-full border border-sky-200 bg-sky-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-sky-700">옵션 A 14일 / 옵션 B 18일</span>
+              <span class="inline-flex rounded-full border border-amber-200 bg-amber-100 px-2.5 py-1 text-sm font-semibold tracking-[0.12em] text-amber-700">메타버스 / 교육</span>
+              <a href="https://www.wishket.com/project/154430/" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-500 transition hover:border-sky-300 hover:text-sky-700">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                원본 공고
+              </a>
+            </div>
+          </div>
+
+          <!-- Summary cards grid -->
+          <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <a href="#overview" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">소개</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">프로젝트 소개</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">프로젝트 분석, 핵심 요구사항 정리, 제안 포인트</p>
+            </a>
+            <a href="#estimate" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">비용</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">견적서</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">항목별 비용 산출 근거 및 상세 견적</p>
+            </a>
+            <a href="#manday" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">공수</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">공수계산서</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">기능별 개발 공수(man-day) 산출 내역</p>
+            </a>
+            <a href="#prd" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">기획</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">PRD</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">기능 요구사항 정의서, 사용자 스토리, 기술 제약</p>
+            </a>
+            <a href="#timeline" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">일정</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">일정 제안</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">단계별 마일스톤 및 산출물 일정표</p>
+            </a>
+            <a href="#portfolio" class="group rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">경험</div>
+              <h2 class="text-lg font-semibold tracking-tight text-slate-900 group-hover:text-sky-700">유사 프로젝트 경험</h2>
+              <p class="mt-2 text-sm leading-7 text-slate-600">유사 프로젝트 수행 경험 및 기술 스택</p>
+            </a>
+          </div>
+
+          <!-- Quick stats -->
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">13</p>
+              <p class="mt-1 text-sm text-slate-500">완료 프로젝트</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">2개</p>
+              <p class="mt-1 text-sm text-slate-500">옵션 A/B 견적</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">18일</p>
+              <p class="mt-1 text-sm text-slate-500">최대 납기 (옵션 B)</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">5종</p>
+              <p class="mt-1 text-sm text-slate-500">호환 디바이스</p>
+            </div>
+          </div>
+
+          <!-- CTA -->
+          <div class="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-brand-50 p-6 text-center shadow-soft md:p-10">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">함께 만들어 가겠습니다</h2>
+            <p class="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-600">각 메뉴를 클릭하시면 상세 내용을 확인하실 수 있습니다.</p>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- PAGE: 프로젝트 소개 (Overview)                  -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <div id="page-overview" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>프로젝트 소개</h1>
+              <blockquote>초등학생 대상 교육 연구를 위한 ZEP 교실 메타버스 공간 — 교실 맵·VOD 시청·OX/사지선다 퀴즈·텍스트 채팅을 한 공간에 통합하고, 게시판 도입 여부에 따라 옵션 A/B 두 가지 안으로 제안합니다.</blockquote>
+
+              <h2>프로젝트 개요</h2>
+              <table>
+                <tr><th>항목</th><th>내용</th></tr>
+                <tr><td>프로젝트명</td><td><a href="https://www.wishket.com/project/154430/" target="_blank" rel="noopener noreferrer" class="text-sky-700 underline decoration-sky-300 hover:decoration-sky-500">교육 연구용 메타버스(ZEP) 교실 맵 제작</a></td></tr>
+                <tr><td>카테고리</td><td>메타버스 / 교육</td></tr>
+                <tr><td>제안 금액</td><td>옵션 A 380만원 / 옵션 B 450만원</td></tr>
+                <tr><td>제안 기간</td><td>옵션 A 14일 / 옵션 B 18일</td></tr>
+                <tr><td>핵심 기술</td><td>ZEP, ZEP Script, YouTube Embed, Padlet Iframe</td></tr>
+              </table>
+
+              <h2>핵심 요구사항 분석</h2>
+              <ul>
+                <li><strong>교실 맵 1개 제작</strong> — 책상/의자/교탁/칠판 등 초등 교실 컨셉 배치</li>
+                <li><strong>아바타 이동형 퀴즈 구역</strong> — O/X 구역 및 1~4번 선택 구역 타일맵 디자인</li>
+                <li><strong>VOD(YouTube 일부 공개) 재생</strong> — 교실 전면 스크린 오브젝트 상호작용 시 임베드 재생</li>
+                <li><strong>OX/사지선다 퀴즈</strong> — ZEP Script 기반 좌표 트리거 + 결과 피드백</li>
+                <li><strong>텍스트 채팅 활성화</strong> — 마이크/웹캠은 비활성화하여 초등 환경에 적합하게 구성</li>
+                <li><strong>(옵션 B) 학생 소통 게시판</strong> — Padlet Iframe 임베드 권장 방식으로 비용 효율적 구현</li>
+                <li><strong>호환성</strong> — PC 웹 브라우저(Chrome/Edge/Whale) 및 태블릿(iPad Safari, Galaxy Chrome) 환경 검증</li>
+                <li><strong>산출물 인계</strong> — 맵 소유권 및 관리자 권한 이전, 퀴즈 문항 교체 및 운영 가이드 문서</li>
+              </ul>
+
+              <h2>제안 포인트</h2>
+              <h3>1. 옵션 A/B 견적을 명확히 분리하여 의사결정 지원</h3>
+              <p>본 공고의 핵심 요청사항인 "게시판 미포함/포함 두 가지 견적"을 금액·기간·범위 모두 분리하여 제시합니다. 옵션 A는 380만원/14일, 옵션 B는 450만원/18일이며, 두 옵션 모두 클라이언트 희망 일정 20일 내 완료가 가능합니다.</p>
+
+              <h3>2. 게시판 — Padlet Iframe 임베드 방식 권장</h3>
+              <ul>
+                <li><strong>비용 효율</strong>: 별도 서버/스크립트 개발 불필요, Padlet 무료 플랜으로 운영 가능</li>
+                <li><strong>UX</strong>: 초등학생도 직관적으로 사용 가능한 포스트잇 UI, 이미지 첨부·이모지 반응 지원</li>
+                <li><strong>모더레이션</strong>: 관리자(연구자)가 게시물 즉시 승인/삭제, 비속어 필터 내장</li>
+                <li><strong>대안 비교</strong>: ZEP 기본 방명록(기능 단순)·ZEP Script 자체 게시판(개발 비용 과다) 대비 균형 우수</li>
+              </ul>
+
+              <h3>3. 운영을 고려한 콘텐츠 구조 설계</h3>
+              <p>퀴즈 문항을 JSON 데이터 구조로 분리하여, 연구자가 매 차시 새로운 문항으로 손쉽게 교체할 수 있도록 설계합니다. 운영 가이드 문서에 문항 교체 절차, VOD 영상 교체 절차, 게시판 모더레이션 가이드를 포함합니다.</p>
+
+              <h3>4. 호환성 검증 — 초등 환경 실제 디바이스 기준</h3>
+              <p>학교/연구 환경에서 자주 사용하는 PC 웹 브라우저(Chrome, Edge, Whale)와 태블릿(iPad Safari, Galaxy Chrome) 실제 디바이스 기준으로 호환성을 검증하여, 연구 진행 중 접속 장애 리스크를 최소화합니다.</p>
+
+              <h3>5. 정부지원 연구과제 산출물 표준 대응</h3>
+              <p>정부지원 연구과제 특성상 요구되는 산출물(맵 운영 가이드, 권한 인수인계서, 퀴즈 문항 관리 매뉴얼)을 표준 양식으로 제공합니다. 필요 시 연구과제 보고서용 별첨 자료(스크린샷·기술 명세) 추가 제공이 가능합니다.</p>
+
+              <h2>사용 기술 및 툴</h2>
+              <h3>개발 기술</h3>
+              <div class="flex flex-wrap gap-2 not-prose mb-4">
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">ZEP</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">ZEP Script</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">YouTube Embed</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Padlet Iframe</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">Figma</span>
+                <span class="rounded-full border border-sky-200 bg-sky-50 px-3 py-1 text-sm font-medium text-sky-700">JavaScript</span>
+              </div>
+              <h3>협업 및 커뮤니케이션</h3>
+              <div class="flex flex-wrap gap-2 not-prose">
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Slack / 카카오톡</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Zoom / Google Meet</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">Notion / Google Docs</span>
+                <span class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">GitHub Issues</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- PAGE: 견적서 (Estimate)                         -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <div id="page-estimate" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>견적서</h1>
+              <blockquote>본 견적서는 프로젝트 요구사항 분석을 기반으로 산출되었습니다.</blockquote>
+
+              <h2>견적 요약</h2>
+              <table>
+                <tr><th>항목</th><th>옵션 A (게시판 미포함)</th><th>옵션 B (게시판 포함)</th></tr>
+                <tr><td>제안 금액 (VAT 별도)</td><td><strong>3,800,000원</strong></td><td><strong>4,500,000원</strong></td></tr>
+                <tr><td>제안 기간</td><td>14일</td><td>18일</td></tr>
+                <tr><td>구현 범위</td><td>맵 + VOD + 퀴즈 + 채팅</td><td>옵션 A + 게시판(Padlet 연동)</td></tr>
+                <tr><td>견적 유효기간</td><td colspan="2">제안일로부터 30일</td></tr>
+              </table>
+
+              <h2>상세 견적 내역</h2>
+              <table>
+                <thead>
+                  <tr><th>구분</th><th>항목</th><th>수량</th><th>옵션 A 금액</th><th>옵션 B 금액</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>기획</td><td>공간 기획·요구사항 정리·콘텐츠 구조 설계</td><td>1식</td><td>500,000</td><td>500,000</td></tr>
+                  <tr><td>디자인</td><td>교실 맵 + OX/사지선다 구역 타일맵 디자인</td><td>1식</td><td>900,000</td><td>900,000</td></tr>
+                  <tr><td>플랫폼 세팅</td><td>ZEP 공간 생성·권한·텍스트 채팅·마이크/캠 비활성화</td><td>1식</td><td>300,000</td><td>300,000</td></tr>
+                  <tr><td>VOD 연동</td><td>스크린 오브젝트 + YouTube 임베드 세팅</td><td>1식</td><td>300,000</td><td>300,000</td></tr>
+                  <tr><td>퀴즈 구현</td><td>OX·사지선다 ZEP Script (좌표 트리거, 결과 피드백)</td><td>1식</td><td>1,200,000</td><td>1,200,000</td></tr>
+                  <tr><td>게시판 연동</td><td>Padlet 보드 생성 + ZEP 오브젝트 Iframe 임베드</td><td>1식</td><td>—</td><td>700,000</td></tr>
+                  <tr><td>호환성 검증</td><td>PC/태블릿 실기기 테스트 (옵션 B는 게시판 포함 검증)</td><td>1식</td><td>300,000</td><td>400,000</td></tr>
+                  <tr><td>QA·인계</td><td>통합 테스트, 운영 가이드 문서, 권한 이전, 무상 하자 보수</td><td>1식</td><td>300,000</td><td>200,000</td></tr>
+                </tbody>
+                <tfoot>
+                  <tr><th colspan="3">합계 (VAT 별도)</th><th>3,800,000원</th><th>4,500,000원</th></tr>
+                </tfoot>
+              </table>
+
+              <h2>산정 근거</h2>
+              <ul>
+                <li><strong>옵션 B(게시판 포함)</strong>는 클라이언트 예상 금액을 기준으로 합리적 수준에서 산정 (450만원).</li>
+                <li><strong>옵션 A(게시판 미포함)</strong>는 옵션 B에서 게시판 구현(700,000원) + 게시판 호환성 검증(100,000원)을 차감하고 QA 분량을 일부 조정하여 380만원으로 산정.</li>
+                <li>비ZEP 외부 툴(Padlet) 라이선스는 무료 플랜으로 운영 가능하므로 별도 비용 미반영. 운영 중 유료 플랜이 필요할 경우 사전 협의.</li>
+                <li>유사 인터랙티브 콘텐츠 및 외부 SDK 통합 프로젝트 수행 경험을 바탕으로 효율적으로 진행.</li>
+              </ul>
+
+              <h2>포함 사항</h2>
+              <ul>
+                <li>ZEP 맵 소유권 및 관리자 권한 이전</li>
+                <li>ZEP Script 소스 및 퀴즈 데이터(JSON) 이관</li>
+                <li>운영 가이드 문서 (퀴즈 문항 교체 절차, VOD 영상 교체 절차, 게시판 모더레이션 가이드)</li>
+                <li>1개월 무상 하자 보수 (스크립트 오류, 호환성 이슈 한정)</li>
+                <li>PC 웹 브라우저 + 태블릿 호환성 검증 (1회)</li>
+              </ul>
+
+              <h2>불포함 사항</h2>
+              <ul>
+                <li>ZEP 유료 플랜 비용 (동시 접속 인원 50명 초과 시 ZEP 측 정책 변경 가능)</li>
+                <li>VOD 영상 제작 비용 (영상 콘텐츠는 클라이언트 제공 기준)</li>
+                <li>퀴즈 문항 콘텐츠 제작 비용 (문항 리스트는 클라이언트 제공 기준)</li>
+                <li>Padlet 유료 플랜 비용 (무료 플랜 기준 운영 시 미발생)</li>
+                <li>하자 보수 기간 이후 유지보수 / 추가 맵·기능 개발</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- PAGE: 공수계산서 (Man-day Calculation)           -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <div id="page-manday" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>공수계산서</h1>
+              <blockquote>기능별 개발 공수(Man-Day)를 산출하여 일정과 비용의 근거를 제시합니다.</blockquote>
+
+              <h2>공수 요약</h2>
+              <table>
+                <tr><th>구분</th><th>옵션 A 공수 (M/D)</th><th>옵션 B 공수 (M/D)</th><th>비율(B 기준)</th></tr>
+                <tr><td>기획·설계</td><td>1.0</td><td>1.0</td><td>10%</td></tr>
+                <tr><td>맵·타일맵 디자인</td><td>2.0</td><td>2.0</td><td>20%</td></tr>
+                <tr><td>ZEP 플랫폼 세팅</td><td>0.5</td><td>0.5</td><td>5%</td></tr>
+                <tr><td>VOD 연동</td><td>0.5</td><td>0.5</td><td>5%</td></tr>
+                <tr><td>퀴즈 ZEP Script</td><td>3.0</td><td>3.0</td><td>30%</td></tr>
+                <tr><td>게시판(Padlet) 연동</td><td>—</td><td>1.5</td><td>15%</td></tr>
+                <tr><td>호환성 검증</td><td>1.0</td><td>1.0</td><td>10%</td></tr>
+                <tr><td>QA·문서·인계</td><td>1.0</td><td>0.5</td><td>5%</td></tr>
+                <tr><th>합계</th><th>9.0 M/D</th><th>10.0 M/D</th><th>100%</th></tr>
+              </table>
+
+              <h2>기능별 상세 공수 (옵션 B 기준)</h2>
+              <table>
+                <thead>
+                  <tr><th>기능</th><th>세부 작업</th><th>담당</th><th>공수 (M/D)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td rowspan="2">기획·설계</td><td>요구사항 정리, 콘텐츠 흐름(접속 → VOD → 퀴즈 → 채팅 → 게시판) 설계</td><td>기획</td><td>0.5</td></tr>
+                  <tr><td>퀴즈 데이터 구조(JSON) 설계, 운영 가이드 문서 목차 설계</td><td>기획</td><td>0.5</td></tr>
+                  <tr><td rowspan="2">맵 디자인</td><td>교실 컨셉 시안 + 책상/의자/교탁/칠판 등 기본 에셋 배치</td><td>디자인</td><td>1.0</td></tr>
+                  <tr><td>OX 구역 + 1~4번 사지선다 구역 타일맵 디자인 + 동선 검증</td><td>디자인</td><td>1.0</td></tr>
+                  <tr><td>ZEP 세팅</td><td>ZEP 공간 생성, 권한(관리자/학생) 설정, 텍스트 채팅 활성화, 마이크/웹캠 비활성화</td><td>운영</td><td>0.5</td></tr>
+                  <tr><td>VOD 연동</td><td>스크린 오브젝트 → YouTube(일부 공개) 임베드 + 영상 교체 가이드 작성</td><td>개발</td><td>0.5</td></tr>
+                  <tr><td rowspan="3">퀴즈 구현</td><td>OX 퀴즈 ZEP Script (좌표 트리거, 정답 판정, 효과음/피드백)</td><td>개발</td><td>1.0</td></tr>
+                  <tr><td>사지선다 퀴즈 ZEP Script (1~4번 구역 트리거, 결과 피드백)</td><td>개발</td><td>1.0</td></tr>
+                  <tr><td>퀴즈 데이터(JSON) 분리 + 점수 누적 처리 + 관리자 문항 교체 로직</td><td>개발</td><td>1.0</td></tr>
+                  <tr><td rowspan="2">게시판 연동</td><td>Padlet 보드 생성, 학급 친화 디자인, 관리자 모더레이션 권한 설정</td><td>운영</td><td>0.5</td></tr>
+                  <tr><td>ZEP 게시판 오브젝트 → Padlet Iframe 임베드 + 동작 검증</td><td>개발</td><td>1.0</td></tr>
+                  <tr><td>호환성 검증</td><td>PC(Chrome/Edge/Whale) + 태블릿(iPad Safari, Galaxy Chrome) 실기기 테스트</td><td>QA</td><td>1.0</td></tr>
+                  <tr><td>QA·인계</td><td>시나리오 통합 테스트, 운영 가이드 문서, 권한 이전, 무상 하자 보수 시작</td><td>QA</td><td>0.5</td></tr>
+                </tbody>
+              </table>
+
+              <h2>산정 기준</h2>
+              <ul>
+                <li>1 M/D = 8시간 기준 (1인 1일 작업량)</li>
+                <li>주 5일 근무 기준</li>
+                <li>버퍼 10~15% 포함</li>
+                <li>유사 프로젝트 수행 경험 기반 효율적 개발</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- PAGE: PRD                                       -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <div id="page-prd" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>PRD (Product Requirements Document)</h1>
+              <blockquote>프로젝트 요구사항을 정의하고 기능 범위를 명확히 합니다.</blockquote>
+
+              <h2>1. 프로젝트 배경 및 목적</h2>
+              <p>초등학생을 대상으로 한 교육 프로그램 연구를 위해 학생들이 아바타로 접속할 수 있는 가상 공간이 필요합니다. 본 프로젝트는 ZEP 플랫폼을 활용하여 '교실 공간 접속·텍스트 채팅·VOD 시청·OX/사지선다 퀴즈'를 기본으로 하고, 학생 간 의견 교환을 위한 '소통 게시판' 도입 여부를 옵션으로 제시합니다.</p>
+              <ul>
+                <li><strong>대상</strong>: 초등학생 (PC 웹 브라우저 / 태블릿 환경 사용)</li>
+                <li><strong>목표</strong>: 한정된 예산 내에서 가장 효율적인 구현 방안 제시 + 연구 데이터 수집 기반 마련</li>
+                <li><strong>제약</strong>: 정부지원 연구과제 — 산출물 표준 양식 대응 필요</li>
+              </ul>
+
+              <h2>2. 사용자 정의</h2>
+              <table>
+                <thead>
+                  <tr><th>사용자 유형</th><th>설명</th><th>주요 기능</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>관리자(연구자)</td><td>맵 운영, 콘텐츠 관리, 연구 진행</td><td>맵/공간 권한 관리, VOD/퀴즈 문항 교체, 게시판 모더레이션, 접속 통계 확인</td></tr>
+                  <tr><td>학생 (참여자)</td><td>아바타로 접속하는 초등학생</td><td>교실 입장, VOD 시청, OX/사지선다 퀴즈 참여, 텍스트 채팅, 게시판 글 작성·열람</td></tr>
+                  <tr><td>관전자 (선택)</td><td>참관 교사 또는 보조 연구자</td><td>맵 입장, 진행 상황 모니터링 (수정 권한 없음)</td></tr>
+                </tbody>
+              </table>
+
+              <h2>3. 기능 요구사항</h2>
+
+              <h3>3.1 공간 / 맵</h3>
+              <ul>
+                <li><strong>[필수]</strong> 1개의 교실 맵 구축 (책상, 의자, 교탁, 칠판 등 배치, 기본 에셋 활용)</li>
+                <li><strong>[필수]</strong> 아바타 이동형 퀴즈를 위한 O/X 구역 및 1~4번 선택 구역 타일맵 디자인</li>
+                <li><strong>[필수]</strong> 진입/퇴장 동선, 인터랙티브 오브젝트 위치 명확화</li>
+              </ul>
+
+              <h3>3.2 미디어 (VOD)</h3>
+              <ul>
+                <li><strong>[필수]</strong> 교실 전면 스크린 오브젝트 상호작용 시 YouTube(일부 공개) VOD 재생</li>
+                <li><strong>[필수]</strong> 관리자가 운영 가이드를 통해 VOD 영상 링크를 직접 교체 가능</li>
+              </ul>
+
+              <h3>3.3 퀴즈</h3>
+              <ul>
+                <li><strong>[필수]</strong> OX 퀴즈 — 아바타가 O 또는 X 구역에 진입하여 답변 → 정답/오답 즉시 피드백</li>
+                <li><strong>[필수]</strong> 사지선다 퀴즈 — 1~4번 구역 진입 방식, 결과 피드백</li>
+                <li><strong>[필수]</strong> 퀴즈 문항 데이터(JSON 등 구조화 형식) 관리자 교체 가능</li>
+                <li><strong>[권장]</strong> 점수 누적/순위 표시 (간단 형태)</li>
+              </ul>
+
+              <h3>3.4 커뮤니케이션</h3>
+              <ul>
+                <li><strong>[필수]</strong> 학생 간 텍스트 채팅 활성화</li>
+                <li><strong>[필수]</strong> 마이크/웹캠 비활성화 (초등 환경 보호)</li>
+              </ul>
+
+              <h3>3.5 게시판 (옵션 B 한정)</h3>
+              <ul>
+                <li><strong>[옵션]</strong> 학생들이 자유롭게 글을 남기고 읽을 수 있는 소통 게시판</li>
+                <li><strong>[권장 구현]</strong> Padlet Iframe 임베드 — ZEP 게시판 오브젝트 상호작용 시 Padlet 보드 표시</li>
+                <li><strong>[필수]</strong> 관리자가 게시물 모더레이션(승인/삭제) 가능</li>
+              </ul>
+              <!--
+              <h3>3.1 사용자 인증</h3>
+              <ul>
+                <li><strong>[필수]</strong> 이메일/비밀번호 회원가입 및 로그인</li>
+                <li><strong>[필수]</strong> 소셜 로그인 (Google, Kakao)</li>
+                <li><strong>[선택]</strong> 2단계 인증</li>
+              </ul>
+              -->
+
+              <h2>4. 비기능 요구사항</h2>
+              <table>
+                <thead>
+                  <tr><th>항목</th><th>요구사항</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>호환성</td><td>PC 웹 브라우저(Chrome, Edge, Whale) 및 태블릿(iPad Safari, Galaxy Chrome) 환경 정상 동작</td></tr>
+                  <tr><td>성능</td><td>맵 진입 후 5초 이내 인터랙션 가능, VOD 재생 지연 3초 이내</td></tr>
+                  <tr><td>안정성</td><td>퀴즈 진행 중 ZEP Script 오류로 인한 진행 중단 0건 목표 (호환성 검증 단계에서 사전 검증)</td></tr>
+                  <tr><td>접근성</td><td>초등학생 사용 가능 수준의 UI/조작 단순성, 텍스트 가독성 확보</td></tr>
+                  <tr><td>운영성</td><td>관리자가 코드 수정 없이 퀴즈 문항·VOD 영상 링크 교체 가능</td></tr>
+                  <tr><td>보안/안전</td><td>마이크/웹캠 비활성화, 게시판 모더레이션 권한, 외부 접속 인원 제한 옵션</td></tr>
+                </tbody>
+              </table>
+
+              <h2>5. 기술 제약사항</h2>
+              <ul>
+                <li><strong>플랫폼 종속성</strong>: ZEP의 기본 정책/요금제 변경 시 운영 영향 가능 (예: 동시 접속 인원 제한)</li>
+                <li><strong>ZEP Script 한계</strong>: ZEP에서 공식 지원하는 Script API 범위 내 구현 (서버측 데이터 영속화는 외부 서비스 연동 필요)</li>
+                <li><strong>VOD</strong>: YouTube 정책상 '일부 공개' 또는 '공개' 영상만 임베드 가능 (비공개 영상은 ZEP에서 재생 불가)</li>
+                <li><strong>게시판</strong>: Padlet 무료 플랜의 보드 수/용량 제한 내에서 운영 (필요 시 유료 플랜 권장)</li>
+                <li><strong>모바일</strong>: ZEP 모바일 앱 환경은 본 프로젝트 범위에서 제외 (PC/태블릿 웹 환경에 최적화)</li>
+              </ul>
+
+              <h2>6. 범위 외 사항 (Out of Scope)</h2>
+              <ul>
+                <li>VOD 영상 콘텐츠 자체 제작 (영상은 클라이언트 제공)</li>
+                <li>퀴즈 문항 콘텐츠 자체 작성 (문항 리스트는 클라이언트 제공)</li>
+                <li>ZEP 외 다른 메타버스 플랫폼(Roblox, Minecraft Education 등) 동시 지원</li>
+                <li>학습 데이터 분석/리포팅 자체 시스템 구축</li>
+                <li>ZEP 모바일 앱 전용 최적화 (PC/태블릿 웹 환경 한정)</li>
+                <li>실시간 음성 강의 기능 (마이크/웹캠 비활성화 정책)</li>
+                <li>장기 유지보수 (1개월 무상 하자 보수 이후)</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- PAGE: 일정 제안 (Timeline)                      -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <div id="page-timeline" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>일정 제안</h1>
+              <blockquote>총 옵션 A 14일 / 옵션 B 18일 기준 단계별 마일스톤 및 산출물을 제안합니다.</blockquote>
+
+              <h2>전체 일정 요약</h2>
+              <table>
+                <thead>
+                  <tr><th>단계</th><th>기간</th><th>주요 산출물</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Phase 1 — 공간 기획·맵 디자인</td><td>Day 1–4</td><td>교실 컨셉 시안, OX/사지선다 구역 타일맵, 동선 검증</td></tr>
+                  <tr><td>Phase 2 — ZEP 세팅·VOD 연동</td><td>Day 5–9</td><td>공간/권한/채팅 세팅, VOD 임베드, 영상 교체 가이드</td></tr>
+                  <tr><td>Phase 3 — 퀴즈 ZEP Script</td><td>Day 10–13</td><td>OX·사지선다 ZEP Script, 퀴즈 데이터(JSON), 점수 처리</td></tr>
+                  <tr><td>Phase 4 — 게시판 연동·통합 테스트 (옵션 B)</td><td>Day 14–16</td><td>Padlet 보드 + ZEP Iframe 연동, PC/태블릿 실기기 검증</td></tr>
+                  <tr><td>Phase 5 — QA·인계</td><td>Day 17–18</td><td>시나리오 통합 테스트, 운영 가이드 문서, 권한 이전</td></tr>
+                  <tr><td colspan="3" style="text-align:center;background:rgb(248 250 252);font-style:italic;">옵션 A의 경우 Phase 4 생략 → 총 14일로 단축 (Phase 5는 Day 13–14)</td></tr>
+                </tbody>
+              </table>
+            </article>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <h2 class="mb-4 text-sm font-semibold tracking-[0.14em] text-slate-500">상세 타임라인</h2>
+            <div class="timeline">
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 1</p>
+                <h4 class="text-base font-semibold text-slate-900">공간 기획 및 교실 맵 디자인</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 1–4</p>
+                <p class="text-sm leading-7 text-slate-600">교실 컨셉 협의 후 ZEP 기본 에셋 + 커스텀 타일맵 디자인 진행. OX 구역 및 1~4번 사지선다 구역, 학생 진입/퇴장 동선을 함께 설계합니다.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 맵 컨셉 시안, 1차 타일맵, 동선 다이어그램</li>
+                  <li>마일스톤 M1 (Day 4): 맵 디자인 1차 시안 클라이언트 확인</li>
+                </ul>
+              </div>
+
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 2</p>
+                <h4 class="text-base font-semibold text-slate-900">ZEP 플랫폼 세팅 + VOD 연동</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 5–9</p>
+                <p class="text-sm leading-7 text-slate-600">ZEP 공간을 생성하고 권한(관리자/학생/관전자), 텍스트 채팅을 활성화합니다. 마이크/웹캠은 비활성화하여 초등 환경에 적합하게 구성하고, 교실 전면 스크린에 YouTube VOD를 임베드합니다.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: ZEP 공간, VOD 재생 데모, 영상 교체 가이드 초안</li>
+                  <li>마일스톤 M2 (Day 9): ZEP 공간 + VOD 연동 데모</li>
+                </ul>
+              </div>
+
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 3</p>
+                <h4 class="text-base font-semibold text-slate-900">퀴즈 ZEP Script 구현</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 10–13</p>
+                <p class="text-sm leading-7 text-slate-600">아바타 좌표 트리거 기반 OX 퀴즈와 사지선다 퀴즈를 ZEP Script로 구현합니다. 퀴즈 데이터를 JSON으로 분리하여 관리자가 코드 수정 없이 매 차시 새로운 문항으로 교체할 수 있도록 설계합니다.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: OX·사지선다 ZEP Script, 퀴즈 데이터 스키마, 점수 처리 로직</li>
+                  <li>마일스톤 M3 (Day 13): 퀴즈 동작 데모 (OX, 사지선다)</li>
+                </ul>
+              </div>
+
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 4 <span class="text-amber-600">(옵션 B 한정)</span></h4>
+                <h4 class="text-base font-semibold text-slate-900">게시판(Padlet) 연동 + 호환성 검증</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 14–16</p>
+                <p class="text-sm leading-7 text-slate-600">Padlet 보드를 학급 친화적 디자인으로 구성하고 모더레이션 권한을 설정합니다. ZEP 게시판 오브젝트에 Padlet Iframe을 임베드한 뒤, PC(Chrome/Edge/Whale)와 태블릿(iPad Safari, Galaxy Chrome) 실기기로 호환성을 검증합니다.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: Padlet 보드, 임베드 동작 데모, 호환성 검증 리포트</li>
+                  <li>마일스톤 M4 (Day 16): 게시판 + 호환성 검증 완료</li>
+                </ul>
+              </div>
+
+              <div class="timeline-item">
+                <p class="text-sm font-semibold tracking-[0.14em] text-sky-700">PHASE 5</p>
+                <h4 class="text-base font-semibold text-slate-900">QA 및 인계</h4>
+                <p class="mb-1 text-sm font-semibold text-amber-600">Day 17–18 (옵션 A는 Day 13–14)</p>
+                <p class="text-sm leading-7 text-slate-600">접속 → VOD → 퀴즈 → 채팅 → 게시판 흐름을 시나리오 기반으로 통합 테스트하고, 운영 가이드 문서를 인계합니다. 맵 소유권과 관리자 권한을 이전한 뒤 1개월 무상 하자 보수를 시작합니다.</p>
+                <ul class="mt-2 list-disc pl-5 text-sm text-slate-500">
+                  <li>산출물: 통합 테스트 리포트, 운영 가이드 문서, 권한 이전 확인서</li>
+                  <li>마일스톤 M5 (Day 18 / 옵션 A는 Day 14): 최종 인계 및 무상 하자 보수 시작</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h2>마일스톤 체크포인트</h2>
+              <table>
+                <thead>
+                  <tr><th>마일스톤</th><th>시점</th><th>검수 기준</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>M1: 맵 디자인 1차 시안</td><td>Day 4</td><td>교실 컨셉, OX/사지선다 구역 배치 클라이언트 확인</td></tr>
+                  <tr><td>M2: ZEP 공간 + VOD</td><td>Day 9</td><td>공간 입장, VOD 재생, 채팅 동작 확인</td></tr>
+                  <tr><td>M3: 퀴즈 동작 데모</td><td>Day 13</td><td>OX·사지선다 정답 판정 및 결과 피드백 확인</td></tr>
+                  <tr><td>M4: 게시판 + 호환성 (옵션 B)</td><td>Day 16</td><td>Padlet 임베드 동작 + PC/태블릿 검증 결과 승인</td></tr>
+                  <tr><td>M5: 최종 인계</td><td>Day 18 (A는 Day 14)</td><td>운영 가이드 문서, 권한 이전, 무상 하자 보수 시작</td></tr>
+                </tbody>
+              </table>
+
+              <h2>커뮤니케이션 계획</h2>
+              <table>
+                <tr><th>항목</th><th>방식</th><th>주기</th></tr>
+                <tr><td>일일 진행 공유</td><td>Slack / 카카오톡</td><td>매일</td></tr>
+                <tr><td>주간 미팅</td><td>Zoom / Google Meet</td><td>주 1회</td></tr>
+                <tr><td>마일스톤 리뷰</td><td>화면 공유 + 문서</td><td>단계 완료 시</td></tr>
+                <tr><td>이슈 트래킹</td><td>GitHub Issues</td><td>상시</td></tr>
+              </table>
+            </article>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════ -->
+        <!-- PAGE: 포트폴리오 (Portfolio)                     -->
+        <!-- ═══════════════════════════════════════════════ -->
+        <div id="page-portfolio" class="page-section space-y-6">
+          <div class="rounded-2xl border border-slate-200/70 bg-white/95 p-5 shadow-soft backdrop-blur md:p-8">
+            <article class="doc-content">
+              <h1>유사 프로젝트 경험</h1>
+              <blockquote>본 프로젝트와 유사한 기능/기술 스택을 활용한 수행 경험을 소개합니다.</blockquote>
+            </article>
+          </div>
+
+          <!-- Stats row -->
+          <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">13</p>
+              <p class="mt-1 text-sm text-slate-500">완료 프로젝트</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">2개</p>
+              <p class="mt-1 text-sm text-slate-500">옵션 A/B 견적</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">18일</p>
+              <p class="mt-1 text-sm text-slate-500">최대 납기 (옵션 B)</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-4 text-center shadow-soft backdrop-blur">
+              <p class="text-2xl font-bold text-sky-700">5종</p>
+              <p class="mt-1 text-sm text-slate-500">호환 디바이스</p>
+            </div>
+          </div>
+
+          <!-- Portfolio cards -->
+          <div class="space-y-4">
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">게임 / 미니앱</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">캐주얼 게임 + 텔레그램 미니앱</h3>
+              <p class="mt-1 text-sm text-slate-400">Phaser.js 인터랙티브 게임 · 2024.04~2024.10 (7개월)</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>외부 플랫폼(텔레그램 WebApp) 위에서 동작하는 Phaser.js 기반 캐주얼 아케이드 게임 + 포인트/리퍼럴 시스템 + 암호화폐 지갑을 결합한 미니앱 플랫폼입니다.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>좌표/충돌 기반 게임 인터랙션 (점수 시스템, 결과 피드백)</li>
+                  <li>외부 플랫폼 SDK 통합 (Telegram WebApp)</li>
+                  <li>리더보드 및 포인트 적립 시스템</li>
+                  <li>2단계 레퍼럴 보상 로직</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>"외부 플랫폼 위에서의 인터랙티브 콘텐츠 구현"이라는 패턴이 ZEP 프로젝트와 동일합니다. 특히 좌표/이동 기반 게임 로직은 본 프로젝트의 <strong>아바타 이동형 OX/사지선다 퀴즈</strong>와 정확히 같은 구조이며, 점수 처리 및 결과 피드백 UX 설계 노하우를 그대로 적용 가능합니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Phaser.js</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">JavaScript</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Telegram WebApp SDK</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">NestJS</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Docker</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-sky-100 text-sky-700 border-sky-200">AI / 자동화</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">AI Agent (개발 자동화 프레임워크)</h3>
+              <p class="mt-1 text-sm text-slate-400">다중 SDK 통합 · 2025~ (47일간 236 커밋)</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>134+ 스킬 모듈을 통해 다양한 외부 도구를 통합하고, 도메인 특화 스크립트를 통해 작업을 자동화하는 AI-Native 개발 프레임워크입니다.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>다양한 외부 SDK/API 통합 (MCP, Claude Agent SDK 등)</li>
+                  <li>도메인 특화 스크립트 작성 및 실행</li>
+                  <li>외부 서비스 Iframe·Webview 연동 패턴</li>
+                  <li>노코드/로우코드 환경에서의 빠른 구성</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>본 프로젝트의 핵심인 <strong>ZEP Script 작성 + 외부 서비스(Padlet) Iframe 연동</strong>은 AI Agent 프로젝트에서 다룬 "도메인 특화 스크립트 + 다중 외부 서비스 통합" 패턴과 직접 연결됩니다. 다양한 외부 도구 연동 노하우로 비용 효율적인 게시판 구현이 가능합니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">TypeScript</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Claude Agent SDK</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">MCP</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">React</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Hono</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200/70 bg-white/90 p-5 shadow-soft backdrop-blur md:p-8">
+              <div class="mb-3 inline-flex rounded-full border px-2.5 py-1 text-sm font-semibold tracking-[0.12em] bg-amber-100 text-amber-700 border-amber-200">단기 딜리버리</div>
+              <h3 class="text-lg font-semibold tracking-tight text-slate-900">Fortune App (운세/사주 앱)</h3>
+              <p class="mt-1 text-sm text-slate-400">B2C 모바일 앱 · 2024.07~2024.09 (3개월 빠른 딜리버리)</p>
+              <div class="mt-3 doc-content">
+                <h4>프로젝트 개요</h4>
+                <p>3개월 내 기획·디자인·개발 일관 수행하여 출시한 사주 기반 운세 앱입니다. 다중 외부 SDK 통합과 다양한 디바이스 호환성을 짧은 일정 안에 확보했습니다.</p>
+                <h4>핵심 기능</h4>
+                <ul>
+                  <li>다중 화면 인터랙션 + 결과 공유</li>
+                  <li>외부 SDK 통합 (Firebase, 광고 SDK, 인증)</li>
+                  <li>포인트/리워드 게이미피케이션</li>
+                  <li>한국어/영어 다국어 대응</li>
+                </ul>
+                <h4>본 프로젝트와의 유사점</h4>
+                <p>본 프로젝트와 유사한 <strong>2~3주 단기 딜리버리</strong> 경험과, 다양한 디바이스(PC/태블릿) 환경에서의 호환성 검증 노하우를 보유하고 있습니다. 운영자가 콘텐츠를 손쉽게 교체할 수 있도록 데이터 구조를 분리 설계한 경험은 본 프로젝트의 퀴즈 문항·VOD 영상 교체 가능 구조에 그대로 적용됩니다.</p>
+                <h4>기술 스택</h4>
+                <div class="flex flex-wrap gap-1.5 not-prose">
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Flutter</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Firebase</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Node.js</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">BLoC</span>
+                  <span class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-sm text-slate-500">Figma</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CTA -->
+          <div class="rounded-2xl border border-sky-200/70 bg-gradient-to-br from-sky-50 to-brand-50 p-6 text-center shadow-soft md:p-10">
+            <h2 class="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">함께 만들어 가겠습니다</h2>
+            <p class="mx-auto mt-3 max-w-lg text-sm leading-7 text-slate-600">프로젝트에 대해 더 자세한 논의를 원하시면 미팅을 신청해 주세요.</p>
+          </div>
+        </div>
+
+        <!-- ─── Bottom Page Navigation ─── -->
+        <div id="page-nav" class="mt-6 flex items-center justify-between gap-4" style="display:none;">
+          <a id="nav-prev" href="#home"
+             class="group flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 px-5 py-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white">
+            <svg class="w-5 h-5 text-slate-400 transition group-hover:text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+            <span>
+              <span class="block text-xs text-slate-400">이전</span>
+              <span id="nav-prev-label" class="block text-sm font-semibold text-slate-700 group-hover:text-sky-700">홈</span>
+            </span>
+          </a>
+          <a id="nav-next" href="#overview"
+             class="group flex items-center gap-2 rounded-2xl border border-slate-200/70 bg-white/90 px-5 py-3 shadow-soft backdrop-blur transition hover:-translate-y-0.5 hover:border-sky-200 hover:bg-white text-right ml-auto">
+            <span>
+              <span class="block text-xs text-slate-400">다음</span>
+              <span id="nav-next-label" class="block text-sm font-semibold text-slate-700 group-hover:text-sky-700">프로젝트 소개</span>
+            </span>
+            <svg class="w-5 h-5 text-slate-400 transition group-hover:text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+          </a>
+        </div>
+
+      </main>
+    </div>
+
+    <footer class="mt-10 border-t border-slate-200 pt-6 text-xs text-slate-500">
+      &copy; 2026 &middot; 본 제안서는 교육 연구용 메타버스(ZEP) 교실 맵 제작 프로젝트를 위해 작성되었습니다.
+    </footer>
+  </div>
+
+  <!-- ─── SPA Router ─── -->
+  <script>
+    const pages = ['home', 'overview', 'estimate', 'manday', 'prd', 'timeline', 'portfolio'];
+    const pageLabels = {
+      home: '홈', overview: '프로젝트 소개', estimate: '견적서',
+      manday: '공수계산서', prd: 'PRD', timeline: '일정 제안', portfolio: '유사 프로젝트 경험'
+    };
+
+    function navigate(pageId) {
+      if (!pages.includes(pageId)) pageId = 'home';
+      // Hide all pages
+      document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+      // Show target
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.add('active');
+      // Update nav
+      document.querySelectorAll('.nav-link').forEach(link => {
+        if (link.dataset.page === pageId) {
+          link.className = 'nav-link block rounded-xl border px-3 py-2 text-sm border-sky-200 bg-sky-50 font-medium text-sky-700';
+        } else {
+          link.className = 'nav-link block rounded-xl border border-transparent px-3 py-2 text-sm text-slate-600 hover:border-slate-200 hover:bg-slate-50 hover:text-slate-900';
+        }
+      });
+      // Update bottom page navigation
+      updatePageNav(pageId);
+      // Scroll to top
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      // Close mobile sidebar
+      closeSidebar();
+    }
+
+    function updatePageNav(pageId) {
+      const nav = document.getElementById('page-nav');
+      const idx = pages.indexOf(pageId);
+      const prevBtn = document.getElementById('nav-prev');
+      const nextBtn = document.getElementById('nav-next');
+      const prevLabel = document.getElementById('nav-prev-label');
+      const nextLabel = document.getElementById('nav-next-label');
+
+      // Show nav on all pages except home
+      nav.style.display = (pageId === 'home') ? 'none' : 'flex';
+
+      // Previous button
+      if (idx > 0) {
+        prevBtn.href = '#' + pages[idx - 1];
+        prevLabel.textContent = pageLabels[pages[idx - 1]];
+        prevBtn.style.visibility = 'visible';
+      } else {
+        prevBtn.style.visibility = 'hidden';
+      }
+
+      // Next button
+      if (idx < pages.length - 1) {
+        nextBtn.href = '#' + pages[idx + 1];
+        nextLabel.textContent = pageLabels[pages[idx + 1]];
+        nextBtn.style.visibility = 'visible';
+      } else {
+        nextBtn.style.visibility = 'hidden';
+      }
+    }
+
+    function closeSidebar() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('sidebar-backdrop').classList.remove('open');
+    }
+
+    // Hash routing
+    function handleHash() {
+      const hash = (location.hash || '#home').replace('#', '');
+      navigate(hash);
+    }
+    window.addEventListener('hashchange', handleHash);
+    window.addEventListener('DOMContentLoaded', handleHash);
+
+    // Mobile sidebar toggle
+    document.getElementById('sidebar-toggle').addEventListener('click', function() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('sidebar-backdrop').classList.toggle('open');
+    });
+  </script>
+</body>
+</html>
